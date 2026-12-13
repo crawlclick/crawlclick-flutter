@@ -37,7 +37,7 @@ dependencies:
       ref: main
 ```
 
-Flutter 3.22 or later (Dart 3.4). No platform channels. Dependencies: `http`, `shared_preferences`,
+Flutter 3.24 or later (Dart 3.5). No platform channels. Dependencies: `http`, `shared_preferences`,
 `visibility_detector`.
 
 ## Show a placement in a chat answer

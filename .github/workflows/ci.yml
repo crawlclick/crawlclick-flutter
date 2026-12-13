@@ -11,7 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flutter: ["3.22.x", "stable"]
+        # The minimum this package supports, and whatever stable is today ("" = latest).
+        flutter: ["3.24.x", ""]
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2.24.0
