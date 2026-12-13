@@ -1,0 +1,26 @@
+name: crawlclick
+description: >-
+  CrawlClick for Flutter apps: show disclosed sponsored placements from your own backend, confirm
+  only what was seen, and capture Earn click ids for your server's conversion postback.
+version: 0.1.0
+homepage: https://docs.crawlclick.com
+repository: https://github.com/crawlclick/crawlclick-flutter
+issue_tracker: https://github.com/crawlclick/crawlclick-flutter/issues
+publish_to: none # pub.dev publishing is pending; install from GitHub (see README).
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  shared_preferences: ^2.2.0
+  visibility_detector: ^0.4.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  fake_async: ^1.3.0
+  flutter_lints: ^5.0.0

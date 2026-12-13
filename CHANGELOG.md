@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.1.0 — 2026-12-13
+
+First release.
+
+- `Placements`: ask your backend for a placement (`POST /crawlclick/decide`) and confirm the one
+  the reader saw (`POST /crawlclick/confirm`). Never throws in the answer path, never retries a
+  decide, confirms each decision once, and skips anything past `expires_at`.
+- `Fill`, `Disclosure`, `DecideRequest`: the decision API's shapes, with its documented limits.
+- `SponsoredPassage`: shows `disclosure.passage` verbatim and confirms after it has been at least
+  half visible for one second.
+- `ClickCapture`: keeps the `cc_click` id from an Earn click for your server's conversion postback,
+  with in-memory and `shared_preferences` stores.
+- Guards that refuse a CrawlClick host as the backend and any key-like (`ccp_…`, `cck_…`) value.
