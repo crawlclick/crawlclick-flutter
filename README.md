@@ -1,5 +1,8 @@
 # CrawlClick for Flutter
 
+[![CI](https://github.com/crawlclick/crawlclick-flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/crawlclick/crawlclick-flutter/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/crawlclick/crawlclick-flutter)](LICENSE)
+
 Show CrawlClick's disclosed sponsored placements in a Flutter chat app, confirm only the ones a
 reader actually saw, and keep the `cc_click` id from a CrawlClick Earn click for your server's
 conversion postback.
@@ -136,6 +139,14 @@ flutter test
 
 Tests are hermetic. HTTP goes through `package:http/testing` `MockClient`, clocks are injected, and
 the widget tests drive visibility through `visibility_detector`.
+
+## Releasing
+
+1. Record changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
+2. To release, rename that section to `## [X.Y.Z] - YYYY-MM-DD` (the current `## 0.1.0 — 2026-12-13` heading must become `## [0.1.0] - 2026-12-13` before `v0.1.0` is tagged) and merge it.
+3. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+The release workflow publishes a GitHub Release with that changelog section as its notes, and fails if the section is missing.
 
 ## Licence
 
