@@ -122,7 +122,15 @@ class _SponsoredPassageState extends State<SponsoredPassage> {
       text = GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => open(landing),
-        child: text,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            widthFactor: 1.0,
+            heightFactor: 1.0,
+            child: text,
+          ),
+        ),
       );
     }
     return VisibilityDetector(
