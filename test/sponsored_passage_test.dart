@@ -1,5 +1,6 @@
 import 'package:crawlclick/crawlclick.dart';
-import 'package:flutter/widgets.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -29,6 +30,12 @@ Fill fill() => Fill.fromJson(fillJson())!;
 Widget wrap(Widget child) => MediaQuery(
       data: const MediaQueryData(size: Size(800, 600)),
       child: Directionality(textDirection: TextDirection.ltr, child: child),
+    );
+
+/// Hosts a widget inside a themed [MaterialApp] for contrast and guideline checks.
+Widget wrapMaterial(Widget child, {required ThemeData theme}) => MaterialApp(
+      theme: theme,
+      home: Scaffold(body: Center(child: child)),
     );
 
 /// Lets the confirm's HTTP future (a real microtask chain in MockClient) complete.
@@ -126,5 +133,98 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await settle(tester);
     expect(h.confirms, 0);
+  });
+
+  testWidgets(
+      'exposes full passage semantics label and flags link only when tappable',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(wrap(SponsoredPassage(fill: fill())));
+      final plainSemantics = tester.getSemantics(find.text(passage));
+      expect(
+        plainSemantics,
+        matchesSemantics(label: passage, isLink: false),
+      );
+
+      await tester.pumpWidget(
+        wrap(SponsoredPassage(fill: fill(), onOpenLanding: (_) {})),
+      );
+      final linkSemantics = tester.getSemantics(find.text(passage));
+      expect(
+        linkSemantics,
+        matchesSemantics(
+          label: passage,
+          isLink: true,
+          hasTapAction: true,
+        ),
+      );
+    } finally {
+      handle.dispose();
+    }
+  });
+
+  testWidgets('tappable passage meets Android and iOS tap-target guidelines',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(
+        wrap(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SponsoredPassage(fill: fill(), onOpenLanding: (_) {}),
+          ),
+        ),
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    } finally {
+      handle.dispose();
+    }
+  });
+
+  testWidgets('meets text contrast guideline in default light and dark themes',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(
+        wrapMaterial(SponsoredPassage(fill: fill()), theme: ThemeData.light()),
+      );
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+      await tester.pumpWidget(
+        wrapMaterial(SponsoredPassage(fill: fill()), theme: ThemeData.dark()),
+      );
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+    } finally {
+      handle.dispose();
+    }
+  });
+
+  testWidgets('lays out full passage at 2.0x text scale in a narrow box',
+      (tester) async {
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(320, 640),
+          textScaler: TextScaler.linear(2.0),
+        ),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 140,
+              child: SponsoredPassage(fill: fill()),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text(passage), findsOneWidget);
+    final box = tester.renderObject<RenderBox>(find.byType(SponsoredPassage));
+    expect(box.size.width, lessThanOrEqualTo(140));
+    expect(box.size.height, greaterThan(48));
   });
 }
