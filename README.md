@@ -51,6 +51,9 @@ import 'package:crawlclick/crawlclick.dart';
 final placements = Placements(
   backendBaseUrl: Uri.parse('https://app.example/api'), // your server, never crawlclick.com
   headers: () => {'authorization': 'Bearer ${session.token}'}, // your own app auth
+  HTTPS is required for backend URLs. HTTP is only allowed for local
+  development using `localhost`, `127.0.0.1`, `::1` or `10.0.2.2`
+  (the Android emulator).
 );
 
 final fill = await placements.decide(
@@ -119,11 +122,11 @@ key, so your server sends it. See
 Your backend implements these routes. The reference implementation is `partner-chat/` in
 [crawlclick/examples](https://github.com/crawlclick/examples).
 
-| Route | Body | Answer |
-|---|---|---|
-| `POST {backend}/crawlclick/decide` | `DecideRequest` JSON (`query`, `topics`, `url`, `safe`; all optional) | The `/v1/decide` 200 body, unchanged: `{"filled": false}` or a fill. Any non-200 is treated as no fill. |
-| `POST {backend}/crawlclick/confirm` | `{"decision_id": "…"}` | `{"outcome": "recorded" \| "duplicate" \| "budget_exhausted" \| "expired" \| "refused" \| "gave_up"}` after the backend signs `crawlclick-receipt-v1\n<decision_id>` and posts `/v1/decide/receipts`. |
-| `POST {backend}/crawlclick/conversion` | `{"click_id": "<32 hex>"}` | Optional. The backend calls `/v1/conversions` with its `cck_` key. |
+| Route                                  | Body                                                                  | Answer                                                                                                                                                                                                |
+| -------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST {backend}/crawlclick/decide`     | `DecideRequest` JSON (`query`, `topics`, `url`, `safe`; all optional) | The `/v1/decide` 200 body, unchanged: `{"filled": false}` or a fill. Any non-200 is treated as no fill.                                                                                               |
+| `POST {backend}/crawlclick/confirm`    | `{"decision_id": "…"}`                                                | `{"outcome": "recorded" \| "duplicate" \| "budget_exhausted" \| "expired" \| "refused" \| "gave_up"}` after the backend signs `crawlclick-receipt-v1\n<decision_id>` and posts `/v1/decide/receipts`. |
+| `POST {backend}/crawlclick/conversion` | `{"click_id": "<32 hex>"}`                                            | Optional. The backend calls `/v1/conversions` with its `cck_` key.                                                                                                                                    |
 
 ## Example
 

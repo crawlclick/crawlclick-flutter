@@ -20,11 +20,17 @@ bool isCrawlClickHost(String host) {
 ///
 /// The SDK's only network peer is your backend. Throws [CrawlClickConfigError].
 void checkBackendUrl(Uri url) {
+  const localHosts = {'localhost', '127.0.0.1', '::1', '10.0.2.2'};
+
   if (!url.hasScheme ||
-      (url.scheme != 'https' && url.scheme != 'http') ||
-      url.host.isEmpty) {
+      url.host.isEmpty ||
+      (url.scheme != 'https' &&
+          !(url.scheme == 'http' &&
+              localHosts.contains(url.host.toLowerCase())))) {
     throw CrawlClickConfigError(
-        'backendBaseUrl must be an absolute http(s) URL of your own backend');
+      'backendBaseUrl must be an absolute HTTPS URL of your own backend '
+      '(HTTP is only allowed for localhost, 127.0.0.1, ::1 and 10.0.2.2)',
+    );
   }
   if (isCrawlClickHost(url.host)) {
     throw CrawlClickConfigError(
