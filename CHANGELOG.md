@@ -4,6 +4,8 @@
 
 - `SponsoredPassage`: ensure tappable passages meet 48×48 minimum tap-target guidelines and add
   semantics, contrast, tap-target, and 2× text-scale tests.
+- `Fill.fromJson` refuses a fill with an unknown disclosure format or a blank
+  label, matching the Android SDK (#12).
 
 ## 0.1.0 — 2026-12-13
 
