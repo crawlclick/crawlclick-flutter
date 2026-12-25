@@ -265,6 +265,43 @@ void main() {
           }));
       expect(await p.confirm(fillOf()), ConfirmOutcome.failed);
       expect(calls, 2);
+      expect(p.hasConfirmed('ccx1.abc'), isFalse);
+    });
+
+    test('can be retried after both attempts fail with a transport error',
+        () async {
+      var calls = 0;
+      final p = Placements(
+          backendBaseUrl: backend,
+          now: beforeExpiry,
+          client: MockClient((_) async {
+            calls++;
+            if (calls <= 2) throw http.ClientException('offline');
+            return http.Response('{"outcome":"recorded"}', 202);
+          }));
+      expect(await p.confirm(fillOf()), ConfirmOutcome.failed);
+      expect(p.hasConfirmed('ccx1.abc'), isFalse);
+      expect(await p.confirm(fillOf()), ConfirmOutcome.recorded);
+      expect(p.hasConfirmed('ccx1.abc'), isTrue);
+      expect(await p.confirm(fillOf()), ConfirmOutcome.alreadyConfirmed);
+      expect(calls, 3);
+    });
+
+    test('does not double-send while a confirm request is in flight', () async {
+      var calls = 0;
+      final gate = Completer<http.Response>();
+      final p = Placements(
+          backendBaseUrl: backend,
+          now: beforeExpiry,
+          client: MockClient((_) {
+            calls++;
+            return gate.future;
+          }));
+      final first = p.confirm(fillOf());
+      expect(await p.confirm(fillOf()), ConfirmOutcome.alreadyConfirmed);
+      gate.complete(http.Response('{"outcome":"recorded"}', 202));
+      expect(await first, ConfirmOutcome.recorded);
+      expect(calls, 1);
     });
 
     test('a transport failure followed by success records', () async {
