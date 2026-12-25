@@ -144,6 +144,31 @@ void main() {
       }
     });
 
+    test('refuses invalid disclosures', () async {
+      final cases = [
+        {'format': 'banner'},
+        {'label': ''},
+        {'label': '   '},
+        {'passage': '   '},
+      ];
+
+      for (final invalid in cases) {
+        final json = fillJson();
+        final disclosure = json['disclosure'] as Map<String, Object?>;
+        disclosure.addAll(invalid);
+
+        final p = Placements(
+          backendBaseUrl: backend,
+          client: MockClient(
+            (_) async => http.Response(jsonEncode(json), 200),
+          ),
+        );
+
+        expect(await p.decide(const DecideRequest()), isNull,
+            reason: invalid.toString());
+      }
+    });
+
     test('never throws on transport failure and never retries', () async {
       var calls = 0;
       final p = Placements(

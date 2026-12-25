@@ -6,6 +6,8 @@
   semantics, contrast, tap-target, and 2× text-scale tests.
 - `checkBackendUrl` requires HTTPS for the backend (HTTP only for localhost,
   127.0.0.1, ::1 and 10.0.2.2), matching the Android SDK (#11).
+- `Fill.fromJson` refuses a fill with an unknown disclosure format or a blank
+  label, matching the Android SDK (#12).
 
 ## 0.1.0 — 2026-12-13
 

@@ -135,9 +135,11 @@ class Fill {
     if (decisionId is! String || decisionId.isEmpty) return null;
     if (expiresAt is! int) return null;
     if (format is! String ||
+        format != 'inline_prefix' ||
         label is! String ||
+        label.trim().isEmpty ||
         passage is! String ||
-        passage.isEmpty) {
+        passage.trim().isEmpty) {
       return null;
     }
     if (advertiser is! String) return null;
