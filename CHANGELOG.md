@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- `Placements.confirm` no longer marks a decision as confirmed before the backend responds, so a
+  confirmation that fails both attempts with a transport error can be retried instead of returning
+  `alreadyConfirmed` (#10). Concurrent calls for the same decision id still send only once.
+
 - `SponsoredPassage`: ensure tappable passages meet 48×48 minimum tap-target guidelines and add
   semantics, contrast, tap-target, and 2× text-scale tests.
 - `checkBackendUrl` requires HTTPS for the backend (HTTP only for localhost,
