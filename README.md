@@ -68,6 +68,10 @@ Column(children: [
 ]);
 ```
 
+HTTPS is required for backend URLs. HTTP is only allowed for local
+development using `localhost`, `127.0.0.1`, `::1` or `10.0.2.2`
+(the Android emulator).
+
 - `decide` returns `null` for no fill, any error, a non-200 and a timeout (400 ms by default). It
   never throws and never retries, because a retry would only make your answer later. A request
   outside the API's limits (query > 500 characters, > 30 topics, a topic > 60 characters) is not
@@ -147,6 +151,10 @@ the widget tests drive visibility through `visibility_detector`.
 3. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
 The release workflow publishes a GitHub Release with that changelog section as its notes, and fails if the section is missing.
+
+## Data handling
+
+See [Data handling](doc/data-handling.md) for information on SDK storage, network requests and App Store and Google Play privacy declarations.
 
 ## Licence
 

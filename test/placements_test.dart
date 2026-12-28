@@ -49,6 +49,32 @@ void main() {
           throwsA(isA<CrawlClickConfigError>()));
     });
 
+    test('refuses HTTP for non-local hosts', () {
+      for (final url in [
+        'http://app.example',
+        'http://192.168.1.1',
+        'http://localhost.example.com',
+      ]) {
+        expect(() => Placements(backendBaseUrl: Uri.parse(url)),
+            throwsA(isA<CrawlClickConfigError>()),
+            reason: url);
+      }
+    });
+
+    test('allows HTTPS and HTTP for permitted local hosts', () {
+      for (final url in [
+        'https://app.example',
+        'http://localhost:3000',
+        'http://LOCALHOST:3000',
+        'http://127.0.0.1:3000',
+        'http://[::1]:3000',
+        'http://10.0.2.2:8080',
+      ]) {
+        expect(Placements(backendBaseUrl: Uri.parse(url)), isA<Placements>(),
+            reason: url);
+      }
+    });
+
     test('allows the app\'s own auth headers', () {
       expect(
           Placements(

@@ -6,8 +6,12 @@
   confirmation that fails both attempts with a transport error can be retried instead of returning
   `alreadyConfirmed` (#10). Concurrent calls for the same decision id still send only once.
 
+- Added a data handling guide covering SDK storage, network requests, click
+  attribution and app store privacy declarations (#4).
 - `SponsoredPassage`: ensure tappable passages meet 48×48 minimum tap-target guidelines and add
   semantics, contrast, tap-target, and 2× text-scale tests.
+- `checkBackendUrl` requires HTTPS for the backend (HTTP only for localhost,
+  127.0.0.1, ::1 and 10.0.2.2), matching the Android SDK (#11).
 - `Fill.fromJson` refuses a fill with an unknown disclosure format or a blank
   label, matching the Android SDK (#12).
 
