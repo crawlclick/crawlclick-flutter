@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   release:
+    needs: validate
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -46,3 +47,51 @@ jobs:
           else
             gh release create "$TAG" --title "$TAG" --notes-file notes.md --generate-notes --verify-tag $prerelease
           fi
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate release version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(awk '/^version:/ { print $2 }' pubspec.yaml)"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag does not match pubspec.yaml version"
+            exit 1
+          fi
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter pub get
+        working-directory: example
+      - run: dart format --output=none --set-exit-if-changed lib test example/lib
+      - run: flutter analyze
+      - run: flutter test
+
+  publish:
+    needs: [validate, release]
+    if: ${{ vars.PUB_DEV_PUBLISHING_ENABLED == 'true' && github.repository == 'crawlclick/crawlclick-flutter' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+      - run: dart pub publish --force
