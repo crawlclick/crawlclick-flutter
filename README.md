@@ -152,6 +152,19 @@ the widget tests drive visibility through `visibility_detector`.
 
 The release workflow publishes a GitHub Release with that changelog section as its notes, and fails if the section is missing.
 
+### Publishing to pub.dev
+
+Before enabling automated publishing:
+
+1. Configure automated publishing on pub.dev for the
+   `crawlclick/crawlclick-flutter` repository and `release.yml` workflow.
+2. Remove `publish_to: none` from `pubspec.yaml`.
+3. Set the GitHub repository variable `PUB_DEV_PUBLISHING_ENABLED` to `true`.
+
+The release workflow checks the version tag, runs formatting checks,
+analysis and tests, and publishes using GitHub OIDC. No publishing token
+is required.
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
