@@ -74,7 +74,7 @@ development using `localhost`, `127.0.0.1`, `::1` or `10.0.2.2`
 
 - `decide` returns `null` for no fill, any error, a non-200 and a timeout (400 ms by default). It
   never throws and never retries, because a retry would only make your answer later. A request
-  outside the API's limits (query > 500 characters, > 30 topics, a topic > 60 characters) is not`
+  outside the API's limits (query > 500 characters, > 30 topics, a topic > 60 characters) is not
   sent.
 - `SponsoredPassage` shows `disclosure.passage` **exactly as written**. The word "Sponsored" is
   part of the sentence. The text is never truncated, ellipsised or merged into your answer. You
