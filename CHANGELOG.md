@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Improved package metadata and added Pana and publish dry-run checks to CI (#2).
 - Added a data handling guide covering SDK storage, network requests, click
   attribution and app store privacy declarations (#4).
 - `SponsoredPassage`: ensure tappable passages meet 48×48 minimum tap-target guidelines and add

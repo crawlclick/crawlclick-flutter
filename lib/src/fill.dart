@@ -73,7 +73,7 @@ class Disclosure {
   final String advertiser;
 }
 
-/// A placement CrawlClick filled. Show [disclosure.passage] verbatim, then confirm it.
+/// A placement CrawlClick filled. Show `disclosure.passage` verbatim, then confirm it.
 class Fill {
   /// Creates a fill.
   const Fill({
