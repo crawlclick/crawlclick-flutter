@@ -39,6 +39,9 @@ abstract interface class ClickStore {
 
 /// A [ClickStore] in memory: for tests, or apps that report within one session.
 class InMemoryClickStore implements ClickStore {
+  ///Creates an empty in-memory click store.
+  InMemoryClickStore();
+
   StoredClick? _click;
 
   @override
