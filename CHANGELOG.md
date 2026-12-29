@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Added a data handling guide covering SDK storage, network requests, click
+  attribution and app store privacy declarations (#4).
 - `SponsoredPassage`: ensure tappable passages meet 48×48 minimum tap-target guidelines and add
   semantics, contrast, tap-target, and 2× text-scale tests.
 - `checkBackendUrl` requires HTTPS for the backend (HTTP only for localhost,

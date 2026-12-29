@@ -152,6 +152,10 @@ the widget tests drive visibility through `visibility_detector`.
 
 The release workflow publishes a GitHub Release with that changelog section as its notes, and fails if the section is missing.
 
+## Data handling
+
+See [Data handling](doc/data-handling.md) for information on SDK storage, network requests and App Store and Google Play privacy declarations.
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
