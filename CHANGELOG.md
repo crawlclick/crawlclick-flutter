@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 - Improved package metadata and added Pana and publish dry-run checks to CI (#2).
+- `Placements.confirm` no longer marks a decision as confirmed before the backend responds, so a
+  confirmation that fails both attempts with a transport error can be retried instead of returning
+  `alreadyConfirmed` (#10). Concurrent calls for the same decision id still send only once.
 - Added a data handling guide covering SDK storage, network requests, click
   attribution and app store privacy declarations (#4).
 - `SponsoredPassage`: ensure tappable passages meet 48×48 minimum tap-target guidelines and add

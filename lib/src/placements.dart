@@ -41,6 +41,7 @@ class Placements {
   final Map<String, String> Function()? _headers;
   final Clock _now;
   final Set<String> _confirmed = <String>{};
+  final Set<String> _inFlight = <String>{};
 
   /// Your latency budget for a placement. A slower answer is treated as no fill.
   final Duration decideTimeout;
@@ -82,36 +83,43 @@ class Placements {
 
   /// Confirms a placement the reader saw. Call it only after the passage was shown.
   ///
-  /// Idempotent per decision id: a second call returns [ConfirmOutcome.alreadyConfirmed] without a
-  /// request. Skipped once `expires_at` has passed. One retry on a transport failure; the backend
-  /// owns every other retry (it follows the receipt route's backoff rules).
+  /// Idempotent per decision id once the backend responds: a later call returns
+  /// [ConfirmOutcome.alreadyConfirmed] without a request. Skipped once `expires_at` has passed.
+  /// One retry on a transport failure; if both attempts fail without a response, the decision id
+  /// is not marked confirmed so a later call can retry.
   Future<ConfirmOutcome> confirm(Fill fill) async {
-    if (_confirmed.contains(fill.decisionId)) {
+    if (_confirmed.contains(fill.decisionId) ||
+        _inFlight.contains(fill.decisionId)) {
       return ConfirmOutcome.alreadyConfirmed;
     }
     final nowS = _now().millisecondsSinceEpoch ~/ 1000;
     if (nowS >= fill.expiresAt) return ConfirmOutcome.expiredOnDevice;
-    _confirmed.add(fill.decisionId);
-    final body = jsonEncode({'decision_id': fill.decisionId});
-    for (var attempt = 0; attempt < 2; attempt++) {
-      try {
-        final response = await _client
-            .post(_route('confirm'), headers: _requestHeaders(), body: body)
-            .timeout(confirmTimeout);
-        final decoded = _tryDecode(response.body);
-        final outcome =
-            decoded is Map<String, Object?> ? decoded['outcome'] : null;
-        return ConfirmOutcome.fromBackend(outcome);
-      } on TimeoutException {
-        // The backend may have received it; a second send is safe (receipts are idempotent).
-        continue;
-      } on http.ClientException {
-        continue;
-      } catch (_) {
-        return ConfirmOutcome.failed;
+    _inFlight.add(fill.decisionId);
+    try {
+      final body = jsonEncode({'decision_id': fill.decisionId});
+      for (var attempt = 0; attempt < 2; attempt++) {
+        try {
+          final response = await _client
+              .post(_route('confirm'), headers: _requestHeaders(), body: body)
+              .timeout(confirmTimeout);
+          final decoded = _tryDecode(response.body);
+          final outcome =
+              decoded is Map<String, Object?> ? decoded['outcome'] : null;
+          _confirmed.add(fill.decisionId);
+          return ConfirmOutcome.fromBackend(outcome);
+        } on TimeoutException {
+          // The backend may have received it; a second send is safe (receipts are idempotent).
+          continue;
+        } on http.ClientException {
+          continue;
+        } catch (_) {
+          return ConfirmOutcome.failed;
+        }
       }
+      return ConfirmOutcome.failed;
+    } finally {
+      _inFlight.remove(fill.decisionId);
     }
-    return ConfirmOutcome.failed;
   }
 
   static Object? _tryDecode(String body) {
